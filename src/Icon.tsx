@@ -1,0 +1,21 @@
+const PATHS = {
+  panchangam: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15h6',
+  gochara: 'M20 12a8 8 0 1 1-3-6.2M17 2v4h-4M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  birth: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6',
+  details: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4',
+  charts: 'M3 3h18v18H3zM3 9h18M3 15h18M9 3v6M15 3v6M9 15v6M15 15v6',
+  grahas: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 15c2 3 16-4 18-6M12 2v2M12 20v2',
+  bhavas: 'M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6',
+  dasa: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l4 2',
+  saved: 'M6 3h12v18l-6-4-6 4z',
+};
+
+export type IconName = keyof typeof PATHS;
+
+export function Icon({ name }: { name: IconName }) {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}
