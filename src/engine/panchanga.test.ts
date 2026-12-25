@@ -3,7 +3,7 @@ import { computeChart } from './chart';
 import { MASAMS, SAMVATSARAS, TITHIS, VAARAMS } from './panchangaNames';
 
 const at = async (date: string, time: string) =>
-  (await computeChart({ name: '', date, time, latitude: 17.385, longitude: 78.4867, timezone: 'Asia/Kolkata' })).panchanga;
+  (await computeChart({ name: '', date, time, latitude: 17.385, longitude: 78.4867, timezone: 'Asia/Kolkata' }, 'mean', 'drik')).panchanga;
 
 describe('panchanga', () => {
   it('has complete name lists', () => {

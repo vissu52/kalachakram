@@ -33,7 +33,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 .details div { background: #fff; border: 1px solid #e6d3bb; border-radius: 6px; padding: 8px; }
 .details dt { font-size: 12px; color: #9a8570; }
 .details dd { margin: 0; font-weight: 600; }
-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; position: sticky; top: 0; background: #fffaf2; padding: 6px 0; margin-bottom: 10px; z-index: 1; }
+nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; position: sticky; top: 0; background: #fffaf2; padding: 6px 0; margin-bottom: 10px; z-index: 1; }
 nav button { display: grid; justify-items: center; gap: 2px; padding: 6px 0; }
 nav span { font-size: 11px; overflow-wrap: anywhere; }
 button.active { background: #8a3b12; color: #fff; }
@@ -49,3 +49,26 @@ button.active { background: #8a3b12; color: #fff; }
 .bhavas dd { margin: 0; font-weight: 600; }
 .fields { display: grid; gap: 10px; }
 .hint { font-size: 13px; color: #7a6650; }
+header { gap: 8px; }
+header h1 { margin-right: auto; }
+.back { display: flex; align-items: center; gap: 4px; }
+.home { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.home button { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 10px 2px; color: #8a3b12; }
+.home span { font-size: 12px; color: #2b1d0e; overflow-wrap: anywhere; }
+.tara { margin-top: 12px; padding: 12px; border-radius: 6px; border-left: 6px solid; background: #fff; }
+.tara h3, .tara p { margin: 4px 0; }
+.tara.good { border-color: #2e7d32; }
+.tara.bad { border-color: #b00020; }
+.tara.mixed { border-color: #c77700; }
+.good { color: #2e7d32; }
+.bad { color: #b00020; }
+.check { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.chips.two { grid-template-columns: repeat(2, 1fr); }
+td { vertical-align: top; }
+.chips.three { grid-template-columns: repeat(3, 1fr); }
+.chips.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 10px; }
+fieldset { border: 1px solid #c9a57b; border-radius: 6px; align-content: start; min-width: 0; }
+.effect { background: #fff; border: 1px solid #e6d3bb; border-radius: 6px; padding: 10px; margin-bottom: 10px; font-size: 14px; }
+.effect h3 { margin: 0; color: #8a3b12; }
+.effect p { margin: 6px 0; }

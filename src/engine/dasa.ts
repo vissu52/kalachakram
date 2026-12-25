@@ -55,3 +55,19 @@ export function vimshottari(moonLongitude: number, birth: Date): MahaDasa[] {
 export function periodAt<T extends Period>(periods: T[], at: Date): T | undefined {
   return periods.find((p) => at >= p.start && at < p.end);
 }
+
+/** The nine pratyantar dasas of an antardasa, starting with its own lord. */
+export function pratyantars(maha: PlanetId, antar: Period): Period[] {
+  const from = DASA_ORDER.findIndex(([lord]) => lord === antar.lord);
+  const years = (lord: PlanetId) => DASA_ORDER.find(([l]) => l === lord)![1];
+  const length = ((years(maha) * years(antar.lord)) / 120) * YEAR_MS;
+  // Counted back from the end, since an antardasa running at birth is listed from the birth.
+  let start = antar.end.getTime() - length;
+  return Array.from({ length: 9 }, (_, i) => {
+    const [lord, own] = DASA_ORDER[(from + i) % 9];
+    const end = start + (length * own) / 120;
+    const period = { lord, start: new Date(start), end: new Date(end) };
+    start = end;
+    return period;
+  });
+}

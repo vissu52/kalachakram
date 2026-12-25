@@ -8,7 +8,7 @@ const TEXT = {
 };
 
 /** Traditional name of each of the twelve houses and the main matters it stands for. */
-const BHAVAS: Record<Lang, [name: string, matters: string]>[] = [
+export const BHAVAS: Record<Lang, [name: string, matters: string]>[] = [
   { en: ['Tanu Sthanam', 'Self, body, personality'], te: ['తను స్థానం', 'శరీరం, స్వభావం, వ్యక్తిత్వం'] },
   { en: ['Dhana / Kutumba Sthanam', 'Wealth, family, speech'], te: ['ధన / కుటుంబ స్థానం', 'ధనం, కుటుంబం, వాక్కు'] },
   { en: ['Bhratru (Sodara) Sthanam', 'Siblings, courage, effort'], te: ['భ్రాతృ (సోదర) స్థానం', 'సోదరులు, ధైర్యం, ప్రయత్నం'] },

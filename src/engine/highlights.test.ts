@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { describe as position } from './chart';
-import { chartHighlights, doshaYoga, lagnaHighlights, neechaBhanga } from './highlights';
+import { chartHighlights, doshaYoga, gandantaGrahas, lagnaHighlights, neechaBhanga } from './highlights';
 import { PLANET_IDS, type PlanetId } from './names';
 
 describe('chart highlights', () => {
@@ -75,5 +75,19 @@ describe('neecha bhanga', () => {
     planets.mars = position(35);
     planets.saturn = position(35);
     expect(neechaBhanga({ lagna: position(0), planets })).toEqual([{ planet: 'sun', met: [] }]);
+  });
+});
+
+describe('graha gandanta', () => {
+  it('takes one padam on each side of the water and fire junctions', () => {
+    const at = (longitude: number) => ({ longitude }) as never;
+    const planets = Object.fromEntries(PLANET_IDS.map((id) => [id, at(60)])) as Record<PlanetId, never>;
+    planets.moon = at(118); // end of Karka
+    planets.sun = at(242); // start of Dhanu
+    planets.mars = at(359); // end of Meena
+    planets.venus = at(4); // past the first padam of Mesha
+    const found = gandantaGrahas({ lagna: at(123), planets });
+    expect(found.map((g) => g.id)).toEqual(['lagna', 'sun', 'moon', 'mars']);
+    expect(found[2]).toMatchObject({ rasi: 3, apart: 2 });
   });
 });

@@ -2,7 +2,8 @@ import SwissEph from 'swisseph-wasm';
 import { DateTime } from 'luxon';
 import { vimshottari, type MahaDasa } from './dasa';
 import { PLANET_IDS, type PlanetId } from './names';
-import { panchanga, type Panchanga } from './panchanga';
+import { limbs, panchanga, type Panchanga } from './panchanga';
+import { suryaSiddhanta, type Method } from './siddhanta';
 
 export interface BirthDetails {
   name: string;
@@ -85,7 +86,7 @@ export function planetPositions(swe: SwissEph, jd: number, node: 'mean' | 'true'
   return planets;
 }
 
-export async function computeChart(birth: BirthDetails, node: 'mean' | 'true' = 'mean'): Promise<Chart> {
+export async function computeChart(birth: BirthDetails, node: 'mean' | 'true' = 'mean', method: Method = 'surya'): Promise<Chart> {
   const local = DateTime.fromISO(`${birth.date}T${birth.time}`, { zone: birth.timezone });
   if (!local.isValid) throw new Error('Check the date, time and time zone.');
   if (local.year < 1800 || local.year > 2399) throw new Error('Year must be between 1800 and 2399.');
@@ -99,6 +100,13 @@ export async function computeChart(birth: BirthDetails, node: 'mean' | 'true' = 
 
   swe.set_sid_mode(swe.SE_SIDM_LAHIRI, 0, 0);
   const planets = planetPositions(swe, jd, node);
+  let limbsAtBirth = panchanga(swe, jd, birth);
+  if (method === 'surya') {
+    const { sun, moon } = suryaSiddhanta(jd);
+    planets.sun = describe(sun);
+    planets.moon = describe(moon);
+    limbsAtBirth = { ...limbsAtBirth, ...limbs(sun, moon) };
+  }
   const { ascmc } = swe.houses_ex(jd, swe.SEFLG_SIDEREAL, birth.latitude, birth.longitude, 'P');
 
   const utc = u.toJSDate();
@@ -109,6 +117,6 @@ export async function computeChart(birth: BirthDetails, node: 'mean' | 'true' = 
     lagna: describe(ascmc[0]),
     planets,
     dasas: vimshottari(planets.moon.longitude, utc),
-    panchanga: panchanga(swe, jd, birth),
+    panchanga: limbsAtBirth,
   };
 }

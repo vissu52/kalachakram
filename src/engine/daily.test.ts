@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { computeChart } from './chart';
-import { dailyPanchangam, nextRasiChanges, transits } from './daily';
+import { dailyPanchangam, lagnaEnds, nextRasiChanges, transits } from './daily';
 
 const place = { name: 'Hyderabad', latitude: 17.385, longitude: 78.4867, timezone: 'Asia/Kolkata' };
 const local = (d: Date) => d.toLocaleString('sv-SE', { timeZone: place.timezone }).slice(0, 16).split(' ');
-const chartAt = (d: Date) => computeChart({ ...place, date: local(d)[0], time: local(d)[1] });
+const chartAt = (d: Date) => computeChart({ ...place, date: local(d)[0], time: local(d)[1] }, 'mean', 'drik');
 
 describe('daily panchangam', () => {
   it('reports the limbs at sunrise and the moment each ends', async () => {
-    const day = await dailyPanchangam('2000-01-01', place);
+    const day = await dailyPanchangam('2000-01-01', place, 'drik');
     expect(local(day.sunrise)[0]).toBe('2000-01-01');
     expect(day.vaaram).toBe(6);
 
@@ -54,5 +54,23 @@ describe('next rasi change', () => {
     }
     expect(changes.rahu.rasi).toBe((start.rahu.rasi + 11) % 12);
     expect(changes.ketu.at).toEqual(changes.rahu.at);
+  });
+});
+
+describe('lagna end times', () => {
+  it('lists the twelve lagnas in order from sunrise', async () => {
+    const { sunrise, ends } = await lagnaEnds('2000-01-01', place);
+    expect(ends).toHaveLength(12);
+    expect(ends[0].start).toEqual(sunrise);
+    expect(ends.map((e) => e.rasi)).toEqual(ends.map((_, i) => (ends[0].rasi + i) % 12));
+    for (const { rasi, end } of ends) {
+      expect((await chartAt(new Date(end.getTime() - 120000))).lagna.rasi).toBe(rasi);
+      expect((await chartAt(new Date(end.getTime() + 120000))).lagna.rasi).toBe((rasi + 1) % 12);
+    }
+    const hours = (ends[11].end.getTime() - sunrise.getTime()) / 3600000;
+    expect(hours).toBeGreaterThan(21);
+    expect(hours).toBeLessThan(24);
+    // At sunrise the lagna is the rasi of the Sun.
+    expect(ends[0].rasi).toBe((await chartAt(sunrise)).planets.sun.rasi);
   });
 });

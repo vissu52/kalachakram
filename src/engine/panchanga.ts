@@ -20,6 +20,19 @@ const mod = (x: number, n: number) => ((x % n) + n) % n;
 const toDate = (jd: number) => new Date(Math.round((jd - 2440587.5) * 86400000));
 const ELONGATION_PER_DAY = 12.1907;
 
+/** The tithi, paksha, yoga and karana that follow from the two longitudes. */
+export function limbs(sun: number, moon: number): Pick<Panchanga, 'paksha' | 'tithi' | 'yoga' | 'karana'> {
+  const angle = mod(moon - sun, 360);
+  const tithiNumber = Math.floor(angle / 12); // 0-29
+  const half = Math.floor(angle / 6); // 0-59
+  return {
+    paksha: tithiNumber < 15 ? 0 : 1,
+    tithi: tithiNumber === 29 ? 15 : tithiNumber === 14 ? 14 : tithiNumber % 15,
+    yoga: Math.floor(mod(sun + moon, 360) / (360 / 27)),
+    karana: half === 0 ? 10 : half >= 57 ? half - 50 : (half - 1) % 7,
+  };
+}
+
 /** Expects the sidereal mode to be set already. */
 export function panchanga(
   swe: SwissEph,
@@ -52,10 +65,6 @@ export function panchanga(
   const sun = sunAt(jd);
   const angle = elongation(jd);
 
-  const tithiNumber = Math.floor(angle / 12); // 0-29
-  const half = Math.floor(angle / 6); // 0-59
-  const karana = half === 0 ? 10 : half >= 57 ? half - 50 : (half - 1) % 7;
-
   const previous = newMoonNear(jd - angle / ELONGATION_PER_DAY);
   const next = newMoonNear(previous + 29.53);
   const signAtPrevious = Math.floor(sunAt(previous) / 30);
@@ -72,11 +81,8 @@ export function panchanga(
     ritu: Math.floor(masam / 2),
     masam,
     adhika: Math.floor(sunAt(next) / 30) === signAtPrevious,
-    paksha: tithiNumber < 15 ? 0 : 1,
-    tithi: tithiNumber === 29 ? 15 : tithiNumber === 14 ? 14 : tithiNumber % 15,
+    ...limbs(sun, moonAt(jd)),
     vaaram: DateTime.fromJSDate(toDate(sunrise), { zone: place.timezone }).weekday % 7,
-    yoga: Math.floor(mod(sun + moonAt(jd), 360) / (360 / 27)),
-    karana,
     sunrise: toDate(sunrise),
     sunset: toDate(riseOrSet(sunrise, swe.SE_CALC_SET)),
   };

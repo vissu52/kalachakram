@@ -70,6 +70,19 @@ export function doshaYoga({ lagna, planets }: Pick<Chart, 'lagna' | 'planets'>) 
   };
 }
 
+/**
+ * The lagna and grahas in Gandanta: within one padam (3°20′) either side of the
+ * junction of a water and a fire rasi. `apart` is the distance from the junction.
+ */
+export function gandantaGrahas({ lagna, planets }: Pick<Chart, 'lagna' | 'planets'>) {
+  return (['lagna', ...PLANET_IDS] as const).flatMap((id) => {
+    const longitude = (id === 'lagna' ? lagna : planets[id]).longitude;
+    const past = longitude % 120;
+    const apart = Math.min(past, 120 - past);
+    return apart < 10 / 3 ? [{ id, apart, rasi: Math.floor(longitude / 30) }] : [];
+  });
+}
+
 export type BhangaRule = 'signLord' | 'exaltLord' | 'exaltedThere' | 'aspect' | 'navamsa';
 
 /** Whole-sign aspects, counted from the aspecting graha. All aspect the 7th. */

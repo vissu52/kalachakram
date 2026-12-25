@@ -1,6 +1,6 @@
 import type { Chart } from './engine/chart';
-import { chartHighlights, doshaYoga, neechaBhanga } from './engine/highlights';
-import { PLANETS, type Lang, type PlanetId } from './engine/names';
+import { chartHighlights, doshaYoga, gandantaGrahas, neechaBhanga } from './engine/highlights';
+import { PLANETS, type Lang, RASIS, type PlanetId } from './engine/names';
 
 const TEXT = {
   en: {
@@ -10,6 +10,8 @@ const TEXT = {
     retrograde: 'Retrograde', vargottama: 'Vargottama', lagna: 'Lagna', none: 'None',
     doshas: 'Dosha and yoga', kuja: 'Kuja dosha', from: { lagna: 'From Lagna', moon: 'From Moon', venus: 'From Venus' },
     yes: 'Present', no: 'Not present', marsIn: (n: number) => `Mars in house ${n}`, gajakesari: 'Gajakesari yoga', weak: 'Present, but Jupiter is weak',
+    gandanta: 'Gandanta', noGandanta: 'No graha or Lagna is in Gandanta.', sandhi: 'from the junction',
+    gandantaNote: 'Within one padam (3°20′) either side of the junctions Karka–Simha, Vrischika–Dhanu and Meena–Mesha. The closer to the junction, the stronger it is held to be.',
     bhanga: 'Neecha Bhanga Raja Yoga', noNeecha: 'No graha is debilitated.',
     rules: {
       signLord: (g: string) => `${g}, lord of the debilitation Rasi, is in a kendra from Lagna or Moon`,
@@ -29,6 +31,8 @@ const TEXT = {
     retrograde: 'వక్రం', vargottama: 'వర్గోత్తమం', lagna: 'లగ్నం', none: 'లేదు',
     doshas: 'దోషం, యోగం', kuja: 'కుజ దోషం', from: { lagna: 'లగ్నం నుండి', moon: 'చంద్రుడి నుండి', venus: 'శుక్రుడి నుండి' },
     yes: 'ఉంది', no: 'లేదు', marsIn: (n: number) => `${n}వ భావంలో కుజుడు`, gajakesari: 'గజకేసరి యోగం', weak: 'ఉంది, కానీ గురుడు బలహీనుడు',
+    gandanta: 'గండాంతం', noGandanta: 'ఏ గ్రహమూ, లగ్నమూ గండాంతంలో లేవు.', sandhi: 'సంధి నుండి',
+    gandantaNote: 'కర్కాటకం–సింహం, వృశ్చికం–ధనుస్సు, మీనం–మేషం సంధులకు రెండు వైపులా ఒక పాదం (3°20′) లోపు. సంధికి ఎంత దగ్గరైతే అంత బలంగా భావిస్తారు.',
     bhanga: 'నీచభంగ రాజయోగం', noNeecha: 'ఏ గ్రహమూ నీచలో లేదు.',
     rules: {
       signLord: (g: string) => `నీచ రాశ్యాధిపతి ${g} లగ్నం లేదా చంద్రుడి నుండి కేంద్రంలో ఉన్నాడు`,
@@ -48,6 +52,8 @@ export function Highlights({ chart, lang }: { chart: Chart; lang: Lang }) {
   const h = chartHighlights(chart);
   const d = doshaYoga(chart);
   const bhanga = neechaBhanga(chart);
+  const gandanta = gandantaGrahas(chart);
+  const degrees = (x: number) => `${Math.floor(x)}° ${String(Math.floor((x % 1) * 60)).padStart(2, '0')}′`;
   const names = (ids: (PlanetId | 'lagna')[]) => ids.map((id) => (id === 'lagna' ? t.lagna : PLANETS[id][lang])).join(', ') || t.none;
 
   const items: [string, string][] = [
@@ -93,6 +99,15 @@ export function Highlights({ chart, lang }: { chart: Chart; lang: Lang }) {
         </div>
       </dl>
       <p className="hint">{t.kujaNote}</p>
+
+      <h2>{t.gandanta}</h2>
+      {gandanta.length === 0 && <p>{t.noGandanta}</p>}
+      {gandanta.map((g) => (
+        <p key={g.id} className="current">
+          <b className="bad">{g.id === 'lagna' ? t.lagna : PLANETS[g.id][lang]}</b> · {RASIS[g.rasi][lang].split(' ')[0]} · {degrees(g.apart)} {t.sandhi}
+        </p>
+      ))}
+      <p className="hint">{t.gandantaNote}</p>
 
       <h2>{t.bhanga}</h2>
       {bhanga.length === 0 && <p>{t.noNeecha}</p>}

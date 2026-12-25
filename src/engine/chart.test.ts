@@ -12,7 +12,7 @@ suite('positions', () => {
   });
 
   it('matches known Lahiri values for 1 Jan 2000, 12:00 UT', async () => {
-    const c = await computeChart({ name: '', date: '2000-01-01', time: '17:30', latitude: 17.385, longitude: 78.4867, timezone: 'Asia/Kolkata' });
+    const c = await computeChart({ name: '', date: '2000-01-01', time: '17:30', latitude: 17.385, longitude: 78.4867, timezone: 'Asia/Kolkata' }, 'mean', 'drik');
     expect(c.utc.toISOString()).toBe('2000-01-01T12:00:00.000Z');
     expect(c.ayanamsa).toBeCloseTo(23.85, 1);
     expect(c.planets.sun.longitude).toBeCloseTo(280.37 - 23.85, 1);

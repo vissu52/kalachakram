@@ -1,7 +1,8 @@
 import { DateTime } from 'luxon';
 import type SwissEph from 'swisseph-wasm';
-import { loadEphemeris, planetLongitude, planetPositions, type Position } from './chart';
-import { panchanga, type Panchanga } from './panchanga';
+import { describe as place, loadEphemeris, planetLongitude, planetPositions, type Position } from './chart';
+import { limbs, panchanga, type Panchanga } from './panchanga';
+import { suryaSiddhanta, type Method } from './siddhanta';
 import { PLANET_IDS, type PlanetId } from './names';
 
 export interface Place {
@@ -10,6 +11,8 @@ export interface Place {
   longitude: number;
   timezone: string;
 }
+
+export type { Method };
 
 export interface Span {
   start: Date;
@@ -21,6 +24,7 @@ export interface DailyPanchangam extends Panchanga {
   nakshatra: number;
   tithiEnds: Date;
   nakshatraEnds: Date;
+  yogaStarts: Date;
   yogaEnds: Date;
   karanaEnds: Date;
   rahuKalam: Span;
@@ -56,15 +60,24 @@ function divisionEnd(from: number, span: number, angle: (jd: number) => number, 
   return toDate(high);
 }
 
-export async function dailyPanchangam(date: string, place: Place): Promise<DailyPanchangam> {
+/** Rahu kalam, Yamagandam and Gulika kalam for a day running from `start` to `end`. */
+export function kalams(vaaram: number, start: Date, end: Date): { rahuKalam: Span; yamagandam: Span; gulikaKalam: Span } {
+  const eighth = (i: number): Span => ({
+    start: new Date(start.getTime() + ((end.getTime() - start.getTime()) * i) / 8),
+    end: new Date(start.getTime() + ((end.getTime() - start.getTime()) * (i + 1)) / 8),
+  });
+  return { rahuKalam: eighth(RAHU[vaaram]), yamagandam: eighth(YAMA[vaaram]), gulikaKalam: eighth(GULIKA[vaaram]) };
+}
+
+export async function dailyPanchangam(date: string, place: Place, method: Method = 'surya'): Promise<DailyPanchangam> {
   const midnight = DateTime.fromISO(date, { zone: place.timezone }).startOf('day');
   if (!midnight.isValid || midnight.year < 1800 || midnight.year > 2399) throw new Error('Check the date and time zone.');
 
   const swe: SwissEph = await loadEphemeris();
   swe.set_sid_mode(swe.SE_SIDM_LAHIRI, 0, 0);
   const flags = swe.SEFLG_SWIEPH | swe.SEFLG_SIDEREAL;
-  const sun = (t: number) => swe.calc_ut(t, swe.SE_SUN, flags)[0];
-  const moon = (t: number) => swe.calc_ut(t, swe.SE_MOON, flags)[0];
+  const sun = (t: number) => (method === 'surya' ? suryaSiddhanta(t).sun : swe.calc_ut(t, swe.SE_SUN, flags)[0]);
+  const moon = (t: number) => (method === 'surya' ? suryaSiddhanta(t).moon : swe.calc_ut(t, swe.SE_MOON, flags)[0]);
 
   const rise = swe.rise_trans(toJd(midnight.toJSDate()), swe.SE_SUN, '', swe.SEFLG_SWIEPH, swe.SE_CALC_RISE, [place.longitude, place.latitude, 0], 0, 0);
   if (!rise) throw new Error('Sunrise could not be calculated for this place.');
@@ -77,24 +90,37 @@ export async function dailyPanchangam(date: string, place: Place): Promise<Daily
     end: new Date(base.sunrise.getTime() + (length * (index + 1)) / of),
   });
 
+  // The yoga at sunrise began at the last change before it; none lasts as long as a day and a half.
+  const yogaAngle = (t: number) => moon(t) + sun(t);
+  let yogaStarts = divisionEnd(jd - 1.5, 360 / 27, yogaAngle);
+  for (let next = divisionEnd(toJd(yogaStarts) + 0.01, 360 / 27, yogaAngle); toJd(next) <= jd; next = divisionEnd(toJd(yogaStarts) + 0.01, 360 / 27, yogaAngle)) {
+    yogaStarts = next;
+  }
+
   return {
     ...base,
+    yogaStarts,
+    ...limbs(sun(jd), moon(jd)),
     nakshatra: Math.floor(moon(jd) / (360 / 27)),
     tithiEnds: divisionEnd(jd, 12, (t) => moon(t) - sun(t)),
     nakshatraEnds: divisionEnd(jd, 360 / 27, moon),
-    yogaEnds: divisionEnd(jd, 360 / 27, (t) => moon(t) + sun(t)),
+    yogaEnds: divisionEnd(jd, 360 / 27, yogaAngle),
     karanaEnds: divisionEnd(jd, 6, (t) => moon(t) - sun(t)),
-    rahuKalam: part(RAHU[base.vaaram], 8),
-    yamagandam: part(YAMA[base.vaaram], 8),
-    gulikaKalam: part(GULIKA[base.vaaram], 8),
+    ...kalams(base.vaaram, base.sunrise, base.sunset),
     abhijit: part(7, 15),
   };
 }
 
-export async function transits(at: Date, node: 'mean' | 'true'): Promise<Record<PlanetId, Position>> {
+export async function transits(at: Date, node: 'mean' | 'true', method: Method = 'surya'): Promise<Record<PlanetId, Position>> {
   const swe = await loadEphemeris();
   swe.set_sid_mode(swe.SE_SIDM_LAHIRI, 0, 0);
-  return planetPositions(swe, toJd(at), node);
+  const positions = planetPositions(swe, toJd(at), node);
+  if (method === 'surya') {
+    const { sun, moon } = suryaSiddhanta(toJd(at));
+    positions.sun = place(sun);
+    positions.moon = place(moon);
+  }
+  return positions;
 }
 
 export interface RasiChange {
@@ -106,17 +132,45 @@ export interface RasiChange {
  * The next time after `at` that each graha enters another rasi. A retrograde graha
  * (and Rahu/Ketu as a rule) enters the previous one.
  */
-export async function nextRasiChanges(at: Date, node: 'mean' | 'true'): Promise<Record<PlanetId, RasiChange>> {
+export async function nextRasiChanges(at: Date, node: 'mean' | 'true', method: Method = 'surya'): Promise<Record<PlanetId, RasiChange>> {
   const swe = await loadEphemeris();
   swe.set_sid_mode(swe.SE_SIDM_LAHIRI, 0, 0);
   const from = toJd(at);
 
   const changes = {} as Record<PlanetId, RasiChange>;
   for (const id of PLANET_IDS) {
-    const longitude = (t: number) => planetLongitude(swe, t, id, node);
+    const longitude = (t: number) =>
+      method === 'surya' && (id === 'sun' || id === 'moon') ? suryaSiddhanta(t)[id] : planetLongitude(swe, t, id, node);
     // Steps are far shorter than a stay in one rasi.
     const moment = divisionEnd(from, 30, longitude, id === 'moon' ? 0.25 : 1);
     changes[id] = { at: moment, rasi: Math.floor(mod(longitude(toJd(moment) + 1e-5), 360) / 30) };
   }
   return changes;
+}
+
+export interface LagnaEnd extends Span {
+  rasi: number;
+}
+
+/**
+ * The twelve lagnas of a day, beginning with the one rising at sunrise. The first
+ * entry starts at sunrise, although that lagna began rising earlier.
+ */
+export async function lagnaEnds(date: string, place: Place): Promise<{ sunrise: Date; ends: LagnaEnd[] }> {
+  const { sunrise } = await dailyPanchangam(date, place);
+  const swe = await loadEphemeris();
+  swe.set_sid_mode(swe.SE_SIDM_LAHIRI, 0, 0);
+  const lagna = (t: number) => swe.houses_ex(t, swe.SEFLG_SIDEREAL, place.latitude, place.longitude, 'P').ascmc[0];
+
+  const ends: LagnaEnd[] = [];
+  let start = sunrise;
+  for (let i = 0; i < 12; i++) {
+    const from = toJd(start) + 1 / 86400;
+    const rasi = Math.floor(mod(lagna(from), 360) / 30);
+    // Steps of about three minutes, shorter than any lagna at ordinary latitudes.
+    const end = divisionEnd(from, 30, lagna, 0.002);
+    ends.push({ rasi, start, end });
+    start = end;
+  }
+  return { sunrise, ends };
 }

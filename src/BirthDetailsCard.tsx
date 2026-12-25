@@ -11,7 +11,7 @@ const LABELS = {
 export function BirthDetailsCard({ chart, lang, timezone }: { chart: Chart; lang: Lang; timezone: string }) {
   const p = chart.panchanga;
   const moon = chart.planets.moon;
-  const clock = (d: Date) => d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: timezone });
+  const clock = (d: Date) => d.toLocaleTimeString(lang === 'te' ? 'te-IN' : 'en-IN', { hour: '2-digit', minute: '2-digit', timeZone: timezone });
 
   const values = [
     N.SAMVATSARAS[p.samvatsara][lang],

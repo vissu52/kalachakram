@@ -8,6 +8,12 @@ const PATHS = {
   bhavas: 'M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6',
   dasa: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l4 2',
   saved: 'M6 3h12v18l-6-4-6 4z',
+  lagna: 'M3 18h18M7 18a5 5 0 0 1 10 0M12 9V4M9 7l3-3 3 3',
+  gowri: 'M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2',
+  muhurtam: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6',
+  matching: 'M9 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM15 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12z',
+  tara: 'M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.4l6-.8z',
+  home: 'M3 11l9-8 9 8M5 10v11h14V10',
 };
 
 export type IconName = keyof typeof PATHS;

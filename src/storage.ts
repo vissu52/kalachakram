@@ -1,5 +1,5 @@
 import type { BirthDetails } from './engine/chart';
-import type { Place } from './engine/daily';
+import type { Method, Place } from './engine/daily';
 
 export interface SavedChart extends BirthDetails {
   id: string;
@@ -58,6 +58,25 @@ export function loadPlace(): Place {
 export function storePlace(place: Place): void {
   try {
     localStorage.setItem(PLACE_KEY, JSON.stringify(place));
+  } catch {
+    // the choice then lasts only until the page is closed
+  }
+}
+
+const METHOD_KEY = 'jyotish.method.v1';
+
+/** How tithi, nakshatra, yoga and karana are calculated. */
+export function loadMethod(): Method {
+  try {
+    return localStorage.getItem(METHOD_KEY) === 'drik' ? 'drik' : 'surya';
+  } catch {
+    return 'surya';
+  }
+}
+
+export function storeMethod(method: Method): void {
+  try {
+    localStorage.setItem(METHOD_KEY, method);
   } catch {
     // the choice then lasts only until the page is closed
   }
