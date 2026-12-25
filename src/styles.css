@@ -72,3 +72,4 @@ fieldset { border: 1px solid #c9a57b; border-radius: 6px; align-content: start; 
 .effect { background: #fff; border: 1px solid #e6d3bb; border-radius: 6px; padding: 10px; margin-bottom: 10px; font-size: 14px; }
 .effect h3 { margin: 0; color: #8a3b12; }
 .effect p { margin: 6px 0; }
+.chips.four button { padding: 6px 2px; font-size: 13px; }
