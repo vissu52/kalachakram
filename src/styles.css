@@ -138,6 +138,32 @@ fieldset { border: 1px solid #c9a57b; border-radius: 6px; align-content: start; 
 .wheel { animation: turn 180s linear infinite; }
 @keyframes turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .wheel { animation: none; } }
+.fold { background: #fff; border: 1px solid #ecdcc0; border-radius: 12px; margin-bottom: 8px; padding: 0 10px; }
+.fold[open] { background: transparent; padding-bottom: 8px; }
+.fold > summary { display: flex; align-items: center; gap: 8px; padding: 12px 0; color: #7a2a10; font-weight: 600; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary span { flex: 1; }
+.fold > summary small { font-weight: 400; color: #7a6650; text-align: right; max-width: 50%; }
+.fold > summary::after { content: '▸'; color: #c99b52; }
+.fold[open] > summary::after { content: '▾'; }
+.finding { background: #fff; border: 1px solid #ecdcc0; border-radius: 12px; padding: 10px; margin-bottom: 10px; font-size: 14px; }
+.finding h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; font-size: 16px; color: #7a2a10; }
+.finding h4 { margin: 10px 0 2px; font-size: 13px; color: #7a2a10; }
+.finding p { margin: 6px 0 0; }
+.finding ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.finding li { padding: 2px 0 2px 20px; text-indent: -20px; }
+.finding li::before { display: inline-block; width: 20px; text-indent: 0; content: '•'; color: #c99b52; }
+.finding li.has::before { content: '✓'; color: #7a2a10; }
+.finding li.lacks { color: #7a6650; }
+.finding li.lacks::before { content: '✗'; color: #a8937a; }
+.badge { flex: none; font-size: 12px; padding: 3px 10px; border-radius: 999px; }
+.badge.good { background: #e4f1e4; color: #1f6b24; }
+.badge.bad { background: #fbe4e4; color: #a0001c; }
+.badge.mixed { background: #fdefd4; color: #8a5200; }
+.badge.off { background: #eeebe6; color: #6b6258; }
+.rule { background: #faf3e6; border-left: 3px solid #c99b52; border-radius: 6px; padding: 8px; font-size: 13px; color: #6b5a45; }
+.rule b { display: block; font-size: 11px; color: #8a6a35; margin-bottom: 2px; }
+.finding .rule { margin-top: 10px; }
 /* Laid out off the screen at the width of a page while the PDF is drawn. */
 .jathakam.capturing { display: block; position: absolute; left: -10000px; top: 0; width: 700px; }
 .capturing > section { padding: 4px; background: #fff; }

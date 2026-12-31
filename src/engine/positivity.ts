@@ -9,7 +9,7 @@ export type Point =
   | 'exalted' | 'own' | 'debilitated' | 'bhanga' | 'combust' | 'digbala' | 'noDigbala' | 'goodHouse' | 'dusthana'
   | 'yogakaraka' | 'trikonaLord' | 'dusthanaLord' | 'navamsaStrong' | 'navamsaWeak' | 'withBenefic' | 'withMalefic';
 
-const WEIGHT: Record<Point, number> = {
+export const WEIGHT: Record<Point, number> = {
   exalted: 3, own: 2, debilitated: -3, bhanga: 2, combust: -2, digbala: 2, noDigbala: -1, goodHouse: 2, dusthana: -2,
   yogakaraka: 3, trikonaLord: 2, dusthanaLord: -1, navamsaStrong: 1, navamsaWeak: -1, withBenefic: 1, withMalefic: -1,
 };
