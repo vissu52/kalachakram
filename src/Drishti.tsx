@@ -39,7 +39,7 @@ export function Drishti({ chart, lang, planet, onPlanet, children }: Props) {
   return (
     <>
       <h2>{t.title}</h2>
-      <div className="chips">
+      <div className="chips three">
         {PLANET_IDS.map((id) => (
           <button
             type="button" key={id} aria-pressed={id === planet}

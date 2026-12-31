@@ -73,3 +73,24 @@ fieldset { border: 1px solid #c9a57b; border-radius: 6px; align-content: start; 
 .effect h3 { margin: 0; color: #8a3b12; }
 .effect p { margin: 6px 0; }
 .chips.four button { padding: 6px 2px; font-size: 13px; }
+.south .graha { display: inline-block; margin-right: 4px; white-space: nowrap; }
+.south button.graha { padding: 2px 0; border: 0; border-radius: 3px; background: none; font-size: inherit; text-align: left; }
+.deg { font-size: 11px; color: #7a6650; }
+.graha-card { flex: 1 1 100%; order: 1; margin: 0; }
+@media (max-width: 700px) { .pair-charts > .south:last-child { order: 2; } }
+.jathakam { display: none; }
+@media print {
+  @page { margin: 12mm; }
+  body { background: #fff; }
+  main { max-width: none; padding: 0; }
+  main:has(> .jathakam) > :not(.jathakam) { display: none !important; }
+  .jathakam { display: block; font-size: 12px; }
+  .jathakam h1 { font-size: 20px; margin: 0; }
+  .jathakam p { margin: 4px 0; }
+  .jathakam .details { grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 8px 0; }
+  .jathakam .details div { padding: 4px; }
+  .jathakam .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .jathakam .next-page { break-before: page; }
+  .dasas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .dasas > div { break-inside: avoid; }
+}

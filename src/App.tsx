@@ -1,10 +1,13 @@
 import { message } from './messages';
 import { useEffect, useState, type FormEvent } from 'react';
-import { computeChart, type BirthDetails, type Chart, type Position } from './engine/chart';
+import { computeChart, type BirthDetails, type Chart } from './engine/chart';
 import { periodAt, pratyantars } from './engine/dasa';
-import { NAKSHATRAS, PLANETS, PLANET_IDS, RASIS, type Lang, type PlanetId } from './engine/names';
+import { PLANETS, type Lang, type PlanetId } from './engine/names';
 import { VARGAS, VARGA_NAMES, vargaSign, type Varga } from './engine/varga';
-import { SouthChart } from './SouthChart';
+import { LEGEND, SouthChart } from './SouthChart';
+import { GrahaCard } from './GrahaCard';
+import { dms, GrahaTable } from './GrahaTable';
+import { Jathakam } from './Jathakam';
 import { DasaEffects } from './DasaEffects';
 import { COLOURS, Drishti } from './Drishti';
 import { aspectsOf } from './engine/drishti';
@@ -30,7 +33,7 @@ const TEXT = {
     lat: 'Latitude', lon: 'Longitude', zone: 'Time zone', node: 'Rahu/Ketu', mean: 'Mean', true: 'True',
     home: 'Home', go: 'Generate chart', planet: 'Graha', rasi: 'Rasi', degree: 'Degree',
     nakshatra: 'Nakshatra', pada: 'Pada', lagna: 'Lagna', current: 'Current dasa',
-    save: 'Save chart', update: 'Update saved chart', fresh: 'New chart', needName: 'Enter a name before saving.', done: 'Saved.',
+    save: 'Save chart', print: 'Print jathakam', update: 'Update saved chart', fresh: 'New chart', needName: 'Enter a name before saving.', done: 'Saved.',
     tabs: { birth: 'Birth', details: 'Details', charts: 'Charts', grahas: 'Grahas', bhavas: 'Bhavas', dasa: 'Dasa', saved: 'Saved' },
   },
   te: {
@@ -38,7 +41,7 @@ const TEXT = {
     lat: 'అక్షాంశం', lon: 'రేఖాంశం', zone: 'టైమ్ జోన్', node: 'రాహు/కేతు', mean: 'సగటు', true: 'స్పష్ట',
     home: 'హోమ్', go: 'జాతకం చూపించు', planet: 'గ్రహం', rasi: 'రాశి', degree: 'డిగ్రీలు',
     nakshatra: 'నక్షత్రం', pada: 'పాదం', lagna: 'లగ్నం', current: 'ప్రస్తుత దశ',
-    save: 'జాతకం దాచు', update: 'మార్పులు దాచు', fresh: 'కొత్త జాతకం', needName: 'దాచే ముందు పేరు ఇవ్వండి.', done: 'దాచబడింది.',
+    save: 'జాతకం దాచు', print: 'జాతకం ప్రింట్', update: 'మార్పులు దాచు', fresh: 'కొత్త జాతకం', needName: 'దాచే ముందు పేరు ఇవ్వండి.', done: 'దాచబడింది.',
     tabs: { birth: 'జననం', details: 'వివరాలు', charts: 'చక్రాలు', grahas: 'గ్రహాలు', bhavas: 'భావాలు', dasa: 'దశలు', saved: 'దాచినవి' },
   },
 };
@@ -46,11 +49,6 @@ const TEXT = {
 type Tab = keyof (typeof TEXT)['en']['tabs'];
 const TABS: Tab[] = ['birth', 'saved', 'details', 'charts', 'grahas', 'bhavas', 'dasa'];
 const needsChart = (tab: IconName) => !['birth', 'saved'].includes(tab);
-
-const dms = (deg: number) => {
-  const total = Math.floor(deg * 60);
-  return `${Math.floor(total / 60)}° ${String(total % 60).padStart(2, '0')}′`;
-};
 
 export function App() {
   const [lang, setLang] = useState<Lang>('te');
@@ -63,7 +61,8 @@ export function App() {
   });
   const [query, setQuery] = useState('Hyderabad');
   const [here, setHere] = useState<Place>(loadPlace);
-  const [method, setMethod] = useState<Method>(loadMethod);
+  const [method, setMethod] = useState<Method>(() => loadMethod('chart'));
+  const [dayMethod, setDayMethod] = useState<Method>(() => loadMethod('panchangam'));
   const [node, setNode] = useState<'mean' | 'true'>('mean');
   const [chart, setChart] = useState<Chart>();
   const [error, setError] = useState('');
@@ -149,8 +148,13 @@ export function App() {
   }
   function chooseMethod(next: Method) {
     setMethod(next);
-    storeMethod(next);
+    storeMethod('chart', next);
     if (chart) generate(form, node, false, next);
+  }
+
+  function chooseDayMethod(next: Method) {
+    setDayMethod(next);
+    storeMethod('panchangam', next);
   }
 
   function submit(e: FormEvent) {
@@ -165,15 +169,6 @@ export function App() {
   const parts = maha && antar ? pratyantars(maha.lord, antar) : [];
   const pratyantar = periodAt(parts, now);
 
-  const row = (label: string, p: Position) => (
-    <tr key={label}>
-      <td>{label}{p.retrograde ? ' (R)' : ''}</td>
-      <td>{RASIS[p.rasi][lang]}</td>
-      <td>{dms(p.degree)}</td>
-      <td>{NAKSHATRAS[p.nakshatra][lang]} - {p.pada}</td>
-    </tr>
-  );
-
   // Drishti is read in the Rasi chart only.
   const marks = chart && looking && {
     colour: COLOURS[looking],
@@ -182,7 +177,10 @@ export function App() {
   };
 
   const vargaChart = (n: Varga) => chart && (
-    <SouthChart key={n} chart={chart} lang={lang} title={`D${n} ${VARGA_NAMES[n][lang]}`} pick={(p) => vargaSign(p.longitude, n)} marked={n === 1 ? marks : undefined} />
+    <SouthChart
+      key={n} chart={chart} lang={lang} title={`D${n} ${VARGA_NAMES[n][lang]}`} pick={(p) => vargaSign(p.longitude, n)}
+      marked={n === 1 ? marks : undefined} detail={n === 1 ? 'degrees' : 'marks'} onPick={varga === 1 ? setLooking : undefined}
+    />
   );
 
   return (
@@ -198,7 +196,7 @@ export function App() {
       </header>
 
       {screen === 'home' && <Home lang={lang} onOpen={setScreen} />}
-      {screen === 'today' && <Panchangam lang={lang} place={here} onPlace={movePlace} method={method} onMethod={chooseMethod} charts={saved} />}
+      {screen === 'today' && <Panchangam lang={lang} place={here} onPlace={movePlace} method={dayMethod} onMethod={chooseDayMethod} charts={saved} />}
       {screen === 'today' && notice && <p role="status">{message(notice, lang)}</p>}
       {screen === 'matching' && <Matching lang={lang} method={method} onMethod={chooseMethod} charts={saved} />}
       {screen === 'matching' && notice && <p role="status">{message(notice, lang)}</p>}
@@ -233,6 +231,7 @@ export function App() {
             <p className="who">
               <b>{form.name}</b> {day(chart.utc)}, {form.time} · {query}
               <button type="button" onClick={save} disabled={initial.broken}>{savedId ? t.update : t.save}</button>
+              <button type="button" className="print" onClick={() => window.print()}>{t.print}</button>
             </p>
           )}
 
@@ -278,23 +277,23 @@ export function App() {
               {/* The graha buttons sit above the Rasi chart, so that both are seen together. */}
               {varga === 1 ? (
                 <Drishti chart={chart} lang={lang} planet={looking} onPlanet={setLooking}>
-                  <div className="charts">{vargaChart(varga)}</div>
+                  <div className="charts pair-charts">
+                    {vargaChart(1)}
+                    {looking && <GrahaCard chart={chart} lang={lang} planet={looking} />}
+                    {vargaChart(9)}
+                  </div>
+                  <p className="hint">{LEGEND[lang]}</p>
                 </Drishti>
               ) : (
-                <div className="charts">{vargaChart(varga)}</div>
+                <>
+                  <div className="charts">{vargaChart(varga)}</div>
+                  <p className="hint">{LEGEND[lang]}</p>
+                </>
               )}
             </>
           )}
 
-          {chart && tab === 'grahas' && (
-            <table>
-              <thead><tr><th>{t.planet}</th><th>{t.rasi}</th><th>{t.degree}</th><th>{t.nakshatra} - {t.pada}</th></tr></thead>
-              <tbody>
-                {row(t.lagna, chart.lagna)}
-                {PLANET_IDS.map((id) => row(PLANETS[id][lang], chart.planets[id]))}
-              </tbody>
-            </table>
-          )}
+          {chart && tab === 'grahas' && <GrahaTable chart={chart} lang={lang} />}
 
           {chart && tab === 'bhavas' && <HouseLords chart={chart} lang={lang} />}
 
@@ -326,6 +325,7 @@ export function App() {
               ))}
             </>
           )}
+          {chart && <Jathakam chart={chart} lang={lang} birth={form} place={query} method={method} node={node} date={day} />}
         </>
       )}
     </main>

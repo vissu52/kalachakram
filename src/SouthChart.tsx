@@ -1,5 +1,6 @@
 import type { Chart, Position } from './engine/chart';
-import { PLANET_IDS, PLANET_SHORT, RASIS, type Lang } from './engine/names';
+import { PLANET_IDS, PLANET_SHORT, PLANETS, RASIS, type Lang, type PlanetId } from './engine/names';
+import { dignities, exaltation } from './engine/strength';
 
 /** Cells to colour: the rasi a graha is in, and those it looks at. */
 export interface Marks {
@@ -14,7 +15,46 @@ const CELLS: [row: number, col: number][] = [
   [4, 3], [4, 2], [4, 1], [3, 1], [2, 1], [1, 1],
 ];
 
-export function SouthChart({ chart, lang, title, pick, marked }: { chart: { lagna?: Position; planets: Chart['planets'] }; lang: Lang; title: string; pick: (p: Position) => number; marked?: Marks }) {
+const SIGNS = { exalted: '↑', debilitated: '↓', combust: '✸' };
+
+export const LEGEND = {
+  en: '↑ exalted · ↓ debilitated · ✸ combust · (R) retrograde',
+  te: '↑ ఉచ్ఛ · ↓ నీచ · ✸ అస్తంగతం · (R) వక్రం',
+};
+
+interface Props {
+  chart: { lagna?: Position; planets: Chart['planets'] };
+  lang: Lang;
+  title: string;
+  pick: (p: Position) => number;
+  marked?: Marks;
+  /** 'marks' shows exalted and debilitated in this chart; 'degrees' adds the degree and combustion, for the Rasi chart. */
+  detail?: 'marks' | 'degrees';
+  onPick?: (planet: PlanetId) => void;
+}
+
+export function SouthChart({ chart, lang, title, pick, marked, detail, onPick }: Props) {
+  const graha = (id: PlanetId) => {
+    const p = chart.planets[id];
+    const at = detail && exaltation(id, pick(p));
+    const combust = detail === 'degrees' && chart.lagna && dignities(id, chart.lagna, chart.planets).includes('combust');
+    const text = (
+      <>
+        {PLANET_SHORT[id][lang]}{p.retrograde ? '(R)' : ''}
+        {detail === 'degrees' && degrees(p)}
+        {at && <b className={at === 'exalted' ? 'good' : 'bad'}>{SIGNS[at]}</b>}
+        {combust && <b className="bad">{SIGNS.combust}</b>}
+      </>
+    );
+    return onPick
+      ? <button type="button" key={id} className="graha" title={PLANETS[id][lang]} onClick={() => onPick(id)}>{text}</button>
+      : <span key={id} className={detail ? 'graha' : undefined}>{text} </span>;
+  };
+
+  const degrees = (p: Position) => (
+    <span className="deg"> {Math.floor(p.degree)}°{String(Math.floor((p.degree % 1) * 60)).padStart(2, '0')}′</span>
+  );
+
   return (
     <div className="south">
       {CELLS.map(([row, col], rasi) => (
@@ -28,10 +68,8 @@ export function SouthChart({ chart, lang, title, pick, marked }: { chart: { lagn
         >
           <small>{RASIS[rasi][lang].split(' ')[0]}</small>
           <div>
-            {chart.lagna && pick(chart.lagna) === rasi && <b>{lang === 'te' ? 'లగ్నం' : 'Asc'} </b>}
-            {PLANET_IDS.filter((id) => pick(chart.planets[id]) === rasi).map((id) => (
-              <span key={id}>{PLANET_SHORT[id][lang]}{chart.planets[id].retrograde ? '(R)' : ''} </span>
-            ))}
+            {chart.lagna && pick(chart.lagna) === rasi && <span className={detail ? 'graha' : undefined}><b>{lang === 'te' ? 'లగ్నం' : 'Asc'}</b>{detail === 'degrees' && degrees(chart.lagna)} </span>}
+            {PLANET_IDS.filter((id) => pick(chart.planets[id]) === rasi).map(graha)}
           </div>
         </div>
       ))}

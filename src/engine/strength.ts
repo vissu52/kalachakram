@@ -11,6 +11,13 @@ const EXALTED: Record<Graha, number> = { sun: 0, moon: 1, mars: 9, mercury: 5, j
 
 export type Dignity = 'exalted' | 'debilitated' | 'own' | 'combust' | 'retrograde';
 
+/** Whether a graha standing in a rasi, of any divisional chart, is exalted or debilitated there. */
+export function exaltation(id: PlanetId, rasi: number): 'exalted' | 'debilitated' | undefined {
+  if (!isGraha(id)) return undefined;
+  if (rasi === EXALTED[id]) return 'exalted';
+  return rasi === (EXALTED[id] + 6) % 12 ? 'debilitated' : undefined;
+}
+
 /** What adds to or takes from a graha's strength in the given sky. Rahu and Ketu have none. */
 export function dignities(id: PlanetId, lagna: Position, planets: Record<PlanetId, Position>): Dignity[] {
   if (!isGraha(id)) return [];

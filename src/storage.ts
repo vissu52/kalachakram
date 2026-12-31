@@ -63,20 +63,27 @@ export function storePlace(place: Place): void {
   }
 }
 
-const METHOD_KEY = 'jyotish.method.v1';
+/** Panchangam follows the family panchangam; charts, gochara and matching follow drik. Each choice is kept separately. */
+const METHODS = {
+  panchangam: { key: 'jyotish.method.v1', fallback: 'surya' },
+  chart: { key: 'jyotish.chartMethod.v1', fallback: 'drik' },
+} as const;
 
-/** How tithi, nakshatra, yoga and karana are calculated. */
-export function loadMethod(): Method {
+export type MethodUse = keyof typeof METHODS;
+
+export function loadMethod(use: MethodUse): Method {
+  const { key, fallback } = METHODS[use];
   try {
-    return localStorage.getItem(METHOD_KEY) === 'drik' ? 'drik' : 'surya';
+    const stored = localStorage.getItem(key);
+    return stored === 'surya' || stored === 'drik' ? stored : fallback;
   } catch {
-    return 'surya';
+    return fallback;
   }
 }
 
-export function storeMethod(method: Method): void {
+export function storeMethod(use: MethodUse, method: Method): void {
   try {
-    localStorage.setItem(METHOD_KEY, method);
+    localStorage.setItem(METHODS[use].key, method);
   } catch {
     // the choice then lasts only until the page is closed
   }

@@ -8,7 +8,7 @@ Today and Tarabalam now default to Surya Siddhanta. On 114 printed end times (Ap
 A trial empirical correction (Moon -0.056 degrees) would reduce the difference; not applied.
 
 Still open:
-- Graha table (page 28, 2026-27): Venus, Mars, Mercury and Jupiter rasi changes match drik Lahiri exactly. The Sun matches Surya Siddhanta to within 40 minutes (drik is 2 to 16 hours off). Birth chart and Gochara now use Surya Siddhanta for the Sun and Moon too (decided 2026-12-25).
+- Graha table (page 28, 2026-27): Venus, Mars, Mercury and Jupiter rasi changes match drik Lahiri exactly. The Sun matches Surya Siddhanta to within 40 minutes (drik is 2 to 16 hours off). Chart Preparation, Gochara and Marriage Matching default to drik (decided 2026-12-29); Panchangam stays on Surya Siddhanta. Each choice is remembered separately.
 - Rahu kalam, Gulika and Yamagandam weekday order matches page 32. The book prints fixed 6 am to 6 pm times; the app uses actual sunrise and sunset.
 - Masam, adhika masam and samvatsaram are still found from drik positions.
 
