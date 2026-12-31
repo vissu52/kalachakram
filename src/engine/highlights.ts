@@ -13,6 +13,15 @@ const COMBUST: [Graha, number, number][] = [
   ['moon', 12, 12], ['mars', 17, 17], ['mercury', 14, 12], ['jupiter', 11, 11], ['venus', 10, 8], ['saturn', 15, 15],
 ];
 
+/** Each graha near enough to the Sun to be combust, with its distance and the limit in degrees. */
+export function combustion({ planets }: Pick<Chart, 'planets'>) {
+  return COMBUST.map(([planet, direct, retro]) => ({
+    planet,
+    apart: Math.abs(((planets[planet].longitude - planets.sun.longitude + 540) % 360) - 180),
+    limit: planets[planet].retrograde ? retro : direct,
+  })).filter((c) => c.apart <= c.limit);
+}
+
 /** Owner of the given house (1-12), counted by whole signs from the Lagna. */
 const lordOf = (lagna: number, house: number) => RASI_LORDS[(lagna + house - 1) % 12];
 const lordsOf = (lagna: number, houses: number[]) => [...new Set(houses.map((h) => lordOf(lagna, h)))];
@@ -34,7 +43,6 @@ export function lagnaHighlights(lagna: number) {
 }
 
 export function chartHighlights({ lagna, planets }: Pick<Chart, 'lagna' | 'planets'>) {
-  const apart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
   const vargottama: (PlanetId | 'lagna')[] = PLANET_IDS.filter((id) => planets[id].rasi === planets[id].navamsa);
   if (lagna.rasi === lagna.navamsa) vargottama.unshift('lagna');
 
@@ -44,7 +52,7 @@ export function chartHighlights({ lagna, planets }: Pick<Chart, 'lagna' | 'plane
     exalted: SEVEN.filter((p) => planets[p].rasi === EXALTED[p]),
     debilitated: SEVEN.filter((p) => planets[p].rasi === (EXALTED[p] + 6) % 12),
     ownSign: SEVEN.filter((p) => RASI_LORDS[planets[p].rasi] === p),
-    combust: COMBUST.filter(([p, direct, retro]) => apart(planets[p].longitude, planets.sun.longitude) <= (planets[p].retrograde ? retro : direct)).map(([p]) => p),
+    combust: combustion({ planets }).map((c) => c.planet),
     // Rahu and Ketu always move backwards, so they are not listed.
     retrograde: SEVEN.filter((p) => planets[p].retrograde),
     vargottama,
