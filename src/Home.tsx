@@ -1,5 +1,6 @@
 import type { Lang } from './engine/names';
 import { Icon, type IconName } from './Icon';
+import { Chakra } from './Chakra';
 
 export type Screen = 'home' | 'today' | 'lagna' | 'gochara' | 'matching' | 'chart';
 
@@ -34,13 +35,16 @@ const OPTIONS: { screen: Exclude<Screen, 'home'>; icon: IconName; en: [string, s
 
 export function Home({ lang, onOpen }: { lang: Lang; onOpen: (screen: Screen) => void }) {
   return (
-    <div className="home">
-      {OPTIONS.map((o) => (
-        <button type="button" key={o.screen} title={o[lang][1]} onClick={() => onOpen(o.screen)}>
-          <Icon name={o.icon} />
-          <span>{o[lang][0]}</span>
-        </button>
-      ))}
-    </div>
+    <>
+      <div className="home">
+        {OPTIONS.map((o) => (
+          <button type="button" key={o.screen} title={o[lang][1]} onClick={() => onOpen(o.screen)}>
+            <Icon name={o.icon} />
+            <span>{o[lang][0]}</span>
+          </button>
+        ))}
+      </div>
+      <Chakra lang={lang} />
+    </>
   );
 }

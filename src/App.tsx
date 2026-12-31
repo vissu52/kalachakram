@@ -9,6 +9,7 @@ import { GrahaCard } from './GrahaCard';
 import { dms, GrahaTable } from './GrahaTable';
 import { Jathakam } from './Jathakam';
 import { PdfButton } from './PdfButton';
+import { SadeSati } from './SadeSati';
 import { DasaEffects } from './DasaEffects';
 import { COLOURS, Drishti } from './Drishti';
 import { aspectsOf } from './engine/drishti';
@@ -35,7 +36,7 @@ const TEXT = {
     home: 'Home', go: 'Generate chart', planet: 'Graha', rasi: 'Rasi', degree: 'Degree',
     nakshatra: 'Nakshatra', pada: 'Pada', lagna: 'Lagna', current: 'Current dasa',
     save: 'Save chart', print: 'Print jathakam', update: 'Update saved chart', fresh: 'New chart', needName: 'Enter a name before saving.', done: 'Saved.',
-    tabs: { birth: 'Birth', details: 'Details', charts: 'Charts', grahas: 'Grahas', bhavas: 'Bhavas', dasa: 'Dasa', saved: 'Saved' },
+    tabs: { birth: 'Birth', details: 'Details', charts: 'Charts', grahas: 'Grahas', bhavas: 'Bhavas', dasa: 'Dasa', sani: 'Sade Sati', saved: 'Saved' },
   },
   te: {
     title: 'కాలచక్రం', name: 'పేరు', date: 'పుట్టిన తేదీ', time: 'పుట్టిన సమయం', place: 'పుట్టిన ఊరు',
@@ -43,12 +44,12 @@ const TEXT = {
     home: 'హోమ్', go: 'జాతకం చూపించు', planet: 'గ్రహం', rasi: 'రాశి', degree: 'డిగ్రీలు',
     nakshatra: 'నక్షత్రం', pada: 'పాదం', lagna: 'లగ్నం', current: 'ప్రస్తుత దశ',
     save: 'జాతకం దాచు', print: 'జాతకం ప్రింట్', update: 'మార్పులు దాచు', fresh: 'కొత్త జాతకం', needName: 'దాచే ముందు పేరు ఇవ్వండి.', done: 'దాచబడింది.',
-    tabs: { birth: 'జననం', details: 'వివరాలు', charts: 'చక్రాలు', grahas: 'గ్రహాలు', bhavas: 'భావాలు', dasa: 'దశలు', saved: 'దాచినవి' },
+    tabs: { birth: 'జననం', details: 'వివరాలు', charts: 'చక్రాలు', grahas: 'గ్రహాలు', bhavas: 'భావాలు', dasa: 'దశలు', sani: 'ఏలినాటి శని', saved: 'దాచినవి' },
   },
 };
 
 type Tab = keyof (typeof TEXT)['en']['tabs'];
-const TABS: Tab[] = ['birth', 'saved', 'details', 'charts', 'grahas', 'bhavas', 'dasa'];
+const TABS: Tab[] = ['birth', 'saved', 'details', 'charts', 'grahas', 'bhavas', 'dasa', 'sani'];
 const needsChart = (tab: IconName) => !['birth', 'saved'].includes(tab);
 
 export function App() {
@@ -231,10 +232,12 @@ export function App() {
           {chart && needsChart(tab) && (
             <p className="who">
               <b>{form.name}</b> {day(chart.utc)}, {form.time} · {query}
+              <span className="actions">
               <button type="button" onClick={save} disabled={initial.broken}>{savedId ? t.update : t.save}</button>
               {/* An iPhone home screen app ignores printing, so only the PDF is offered there. */}
               {!(navigator as { standalone?: boolean }).standalone && <button type="button" onClick={() => window.print()}>{t.print}</button>}
               <PdfButton lang={lang} name={form.name} source={chart} />
+              </span>
             </p>
           )}
 
@@ -299,6 +302,8 @@ export function App() {
           {chart && tab === 'grahas' && <GrahaTable chart={chart} lang={lang} />}
 
           {chart && tab === 'bhavas' && <HouseLords chart={chart} lang={lang} />}
+
+          {chart && tab === 'sani' && <SadeSati chart={chart} lang={lang} date={day} />}
 
           {chart && tab === 'dasa' && (
             <>

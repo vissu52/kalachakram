@@ -33,13 +33,13 @@ button:disabled { opacity: 0.5; cursor: default; }
 .details div { background: #fff; border: 1px solid #e6d3bb; border-radius: 6px; padding: 8px; }
 .details dt { font-size: 12px; color: #9a8570; }
 .details dd { margin: 0; font-weight: 600; }
-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; position: sticky; top: 0; background: #fffaf2; padding: 6px 0; margin-bottom: 10px; z-index: 1; }
-nav button { display: grid; justify-items: center; gap: 2px; padding: 6px 0; }
-nav span { font-size: 11px; overflow-wrap: anywhere; }
+nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; position: sticky; top: 0; background: #fffaf2; padding: 4px 0; margin-bottom: 6px; z-index: 1; }
+nav button { display: grid; justify-items: center; align-content: center; padding: 3px 1px; line-height: 1.25; }
+nav svg { width: 16px; height: 16px; }
+nav span { font-size: 10px; overflow-wrap: anywhere; }
 button.active { background: #8a3b12; color: #fff; }
 .chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
 .who { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.who button:first-of-type { margin-left: auto; }
 .bhavas { display: grid; gap: 10px; }
 .bhavas section { background: #fff; border: 1px solid #e6d3bb; border-radius: 6px; padding: 10px; }
 .bhavas h3 { margin: 0; font-size: 16px; color: #8a3b12; }
@@ -86,6 +86,58 @@ fieldset { border: 1px solid #c9a57b; border-radius: 6px; align-content: start; 
 .jathakam .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .dasas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .dasas > div { break-inside: avoid; }
+/* The look on screen: warm ivory, deep maroon and fine gold lines. */
+@media screen {
+  body { min-height: 100vh; background: linear-gradient(#fffdf8, #fbf4e8); -webkit-font-smoothing: antialiased; }
+  main { padding: 12px 14px 24px; }
+  h1, h2 { color: #7a2a10; letter-spacing: 0.01em; }
+  h2 { font-size: 18px; margin: 18px 0 10px; }
+  input, select, button { border-color: #e2cba6; border-radius: 10px; }
+  button { transition: background-color 0.15s, border-color 0.15s; }
+  button:hover:not(:disabled) { border-color: #b98a4a; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #b98a4a; outline-offset: 1px; }
+  button[type='submit'], button.active { background: linear-gradient(#93391a, #6f240d); border-color: #6f240d; color: #fff; }
+
+  header { padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid #e2cba6; }
+  header h1 { margin-block: 0; font-size: 24px; }
+  header button { font-size: 13px; padding: 4px 12px; border-radius: 999px; color: #7a2a10; }
+  .back svg { width: 15px; height: 15px; }
+
+  nav { background: #fdf8ee; }
+  nav button { color: #7a2a10; box-shadow: 0 1px 2px #7a2a1014; }
+  nav button.active { color: #fff; }
+
+  .who { justify-content: center; gap: 6px; margin: 6px 0 10px; font-size: 13px; text-align: center; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
+  .actions button { font-size: 12px; padding: 5px 12px; border-radius: 999px; color: #7a2a10; }
+  .actions button.active { color: #fff; }
+
+  .home { gap: 8px; }
+  .home button { padding: 10px 2px 8px; gap: 6px; border-radius: 14px; color: #7a2a10; box-shadow: 0 2px 6px #7a2a1012; }
+  .home svg { width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: #fbeeda; }
+  .home span { font-size: 11px; line-height: 1.3; }
+
+  .chips { gap: 5px; }
+  .chips button { font-size: 13px; padding: 5px 4px; border-radius: 999px; }
+  table { font-size: 13px; }
+  th { color: #7a2a10; font-weight: 600; }
+  th, td { border-bottom-color: #eadbc0; }
+  .current { border: 1px solid #e8cfa0; border-radius: 12px; }
+  .effect, .bhavas section, .details div { border-color: #ecdcc0; border-radius: 12px; }
+}
+.chakra { margin: 28px auto 0; max-width: 300px; text-align: center; color: #7a2a10; }
+.chakra svg { display: block; width: 100%; }
+.chakra circle, .chakra line { fill: none; stroke: #c99b52; stroke-width: 1; }
+.chakra .dots { stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0 10; }
+.chakra text { fill: #7a2a10; font-size: 17px; text-anchor: middle; dominant-baseline: central; }
+.chakra .ray { fill: #e3bd78; }
+.chakra .sun { fill: #7a2a10; stroke: #c99b52; stroke-width: 3; }
+.chakra .om { fill: #fbeeda; font-size: 30px; }
+.chakra p { margin: 14px 0 0; font-size: 15px; letter-spacing: 0.08em; }
+.chakra p::before, .chakra p::after { content: ' ✦ '; color: #c99b52; }
+.wheel { animation: turn 180s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .wheel { animation: none; } }
 /* Laid out off the screen at the width of a page while the PDF is drawn. */
 .jathakam.capturing { display: block; position: absolute; left: -10000px; top: 0; width: 700px; }
 .capturing > section { padding: 4px; background: #fff; }
