@@ -12,6 +12,12 @@ export interface BirthDetails {
   latitude: number; // north positive
   longitude: number; // east positive
   timezone: string; // IANA name, e.g. Asia/Kolkata
+  // These do not change the chart, only how it is read.
+  gender?: 'male' | 'female';
+  marital?: 'unmarried' | 'married';
+  children?: 'none' | 'have';
+  work?: 'student' | 'job' | 'business' | 'home' | 'retired';
+  timeKnown?: 'exact' | 'approx';
 }
 
 export interface Position {

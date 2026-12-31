@@ -3,18 +3,19 @@ import type { Lang } from './engine/names';
 import { mergeCharts, parseCharts, type SavedChart } from './storage';
 
 const TEXT = {
-  en: { saved: 'Saved charts', search: 'Search by name', edit: 'Open', remove: 'Delete', confirm: 'Delete the chart for', export: 'Export backup', import: 'Import backup', bad: 'That file is not a chart backup.' },
-  te: { saved: 'దాచిన జాతకాలు', search: 'పేరుతో వెతకండి', edit: 'తెరువు', remove: 'తొలగించు', confirm: 'ఈ జాతకం తొలగించాలా:', export: 'బ్యాకప్ ఎగుమతి', import: 'బ్యాకప్ దిగుమతి', bad: 'ఇది జాతకాల బ్యాకప్ ఫైల్ కాదు.' },
+  en: { saved: 'Saved charts', search: 'Search by name', open: 'Open', edit: 'Edit', remove: 'Delete', confirm: 'Delete the chart for', export: 'Export backup', import: 'Import backup', bad: 'That file is not a chart backup.' },
+  te: { saved: 'దాచిన జాతకాలు', search: 'పేరుతో వెతకండి', open: 'తెరువు', edit: 'మార్చు', remove: 'తొలగించు', confirm: 'ఈ జాతకం తొలగించాలా:', export: 'బ్యాకప్ ఎగుమతి', import: 'బ్యాకప్ దిగుమతి', bad: 'ఇది జాతకాల బ్యాకప్ ఫైల్ కాదు.' },
 };
 
 interface Props {
   lang: Lang;
   charts: SavedChart[];
   onOpen: (chart: SavedChart) => void;
+  onEdit: (chart: SavedChart) => void;
   onChange: (charts: SavedChart[]) => void;
 }
 
-export function SavedCharts({ lang, charts, onOpen, onChange }: Props) {
+export function SavedCharts({ lang, charts, onOpen, onEdit, onChange }: Props) {
   const [filter, setFilter] = useState('');
   const [error, setError] = useState('');
   const t = TEXT[lang];
@@ -49,7 +50,8 @@ export function SavedCharts({ lang, charts, onOpen, onChange }: Props) {
         {shown.map((c) => (
           <li key={c.id}>
             <span><b>{c.name}</b><br />{c.date} {c.time} · {c.place}</span>
-            <button type="button" onClick={() => onOpen(c)}>{t.edit}</button>
+            <button type="button" onClick={() => onOpen(c)}>{t.open}</button>
+            <button type="button" onClick={() => onEdit(c)}>{t.edit}</button>
             <button type="button" onClick={() => { if (confirm(`${t.confirm} ${c.name}?`)) onChange(charts.filter((x) => x.id !== c.id)); }}>{t.remove}</button>
           </li>
         ))}
