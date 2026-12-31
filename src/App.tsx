@@ -8,6 +8,7 @@ import { LEGEND, SouthChart } from './SouthChart';
 import { GrahaCard } from './GrahaCard';
 import { dms, GrahaTable } from './GrahaTable';
 import { Jathakam } from './Jathakam';
+import { PdfButton } from './PdfButton';
 import { DasaEffects } from './DasaEffects';
 import { COLOURS, Drishti } from './Drishti';
 import { aspectsOf } from './engine/drishti';
@@ -231,7 +232,9 @@ export function App() {
             <p className="who">
               <b>{form.name}</b> {day(chart.utc)}, {form.time} · {query}
               <button type="button" onClick={save} disabled={initial.broken}>{savedId ? t.update : t.save}</button>
-              <button type="button" className="print" onClick={() => window.print()}>{t.print}</button>
+              {/* An iPhone home screen app ignores printing, so only the PDF is offered there. */}
+              {!(navigator as { standalone?: boolean }).standalone && <button type="button" onClick={() => window.print()}>{t.print}</button>}
+              <PdfButton lang={lang} name={form.name} source={chart} />
             </p>
           )}
 

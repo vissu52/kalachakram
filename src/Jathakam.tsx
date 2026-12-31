@@ -25,14 +25,16 @@ export function Jathakam({ chart, lang, birth, place, method, node, date }: Prop
   const t = TEXT[lang];
   return (
     <div className="jathakam">
-      <h1>{t.title}{birth.name && ` · ${birth.name}`}</h1>
-      <p>{date(chart.utc)}, {birth.time} · {place} ({birth.latitude.toFixed(3)}, {birth.longitude.toFixed(3)}) · UTC{chart.utcOffset}</p>
-      <p>{t[method]} · Lahiri {dms(chart.ayanamsa)} · {t[node]}</p>
-      <BirthDetailsCard chart={chart} lang={lang} timezone={birth.timezone} />
-      <div className="charts">
-        <SouthChart chart={chart} lang={lang} title={t.rasi} pick={(p) => p.rasi} detail="degrees" />
-        <SouthChart chart={chart} lang={lang} title={t.navamsa} pick={(p) => p.navamsa} detail="marks" />
-      </div>
+      <section>
+        <h1>{t.title}{birth.name && ` · ${birth.name}`}</h1>
+        <p>{date(chart.utc)}, {birth.time} · {place} ({birth.latitude.toFixed(3)}, {birth.longitude.toFixed(3)}) · UTC{chart.utcOffset}</p>
+        <p>{t[method]} · Lahiri {dms(chart.ayanamsa)} · {t[node]}</p>
+        <BirthDetailsCard chart={chart} lang={lang} timezone={birth.timezone} />
+        <div className="charts">
+          <SouthChart chart={chart} lang={lang} title={t.rasi} pick={(p) => p.rasi} detail="degrees" />
+          <SouthChart chart={chart} lang={lang} title={t.navamsa} pick={(p) => p.navamsa} detail="marks" />
+        </div>
+      </section>
       <section className="next-page">
         <GrahaTable chart={chart} lang={lang} />
         <h2>{t.dasa}</h2>

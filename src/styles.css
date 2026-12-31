@@ -39,7 +39,7 @@ nav span { font-size: 11px; overflow-wrap: anywhere; }
 button.active { background: #8a3b12; color: #fff; }
 .chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
 .who { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.who button { margin-left: auto; }
+.who button:first-of-type { margin-left: auto; }
 .bhavas { display: grid; gap: 10px; }
 .bhavas section { background: #fff; border: 1px solid #e6d3bb; border-radius: 6px; padding: 10px; }
 .bhavas h3 { margin: 0; font-size: 16px; color: #8a3b12; }
@@ -78,19 +78,22 @@ fieldset { border: 1px solid #c9a57b; border-radius: 6px; align-content: start; 
 .deg { font-size: 11px; color: #7a6650; }
 .graha-card { flex: 1 1 100%; order: 1; margin: 0; }
 @media (max-width: 700px) { .pair-charts > .south:last-child { order: 2; } }
-.jathakam { display: none; }
+.jathakam { display: none; font-size: 12px; }
+.jathakam h1 { font-size: 20px; margin: 0; }
+.jathakam p { margin: 4px 0; }
+.jathakam .details { grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 8px 0; }
+.jathakam .details div { padding: 4px; }
+.jathakam .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dasas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.dasas > div { break-inside: avoid; }
+/* Laid out off the screen at the width of a page while the PDF is drawn. */
+.jathakam.capturing { display: block; position: absolute; left: -10000px; top: 0; width: 700px; }
+.capturing > section { padding: 4px; background: #fff; }
 @media print {
   @page { margin: 12mm; }
   body { background: #fff; }
   main { max-width: none; padding: 0; }
   main:has(> .jathakam) > :not(.jathakam) { display: none !important; }
-  .jathakam { display: block; font-size: 12px; }
-  .jathakam h1 { font-size: 20px; margin: 0; }
-  .jathakam p { margin: 4px 0; }
-  .jathakam .details { grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 8px 0; }
-  .jathakam .details div { padding: 4px; }
-  .jathakam .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .jathakam { display: block; }
   .jathakam .next-page { break-before: page; }
-  .dasas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .dasas > div { break-inside: avoid; }
 }
