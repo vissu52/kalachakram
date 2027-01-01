@@ -4,6 +4,7 @@ import { combustion, neechaBhanga } from './highlights';
 import type { PlanetId } from './names';
 import { RASI_LORDS } from './panchangaNames';
 import { bhinna, exaltation, sarva } from './strength';
+import { vargaSign } from './varga';
 
 type Positions = Pick<Chart, 'lagna' | 'planets'>;
 
@@ -41,17 +42,6 @@ export type Factor = { good: boolean | null } & (
 
 const BENEFICS: PlanetId[] = ['jupiter', 'venus', 'mercury', 'moon'];
 const mod = (x: number, n: number) => ((x % n) + n) % n;
-
-/** Sign in divisional chart Dn for the charts used here (Parashara). */
-export function divisionSign(longitude: number, n: 7 | 9 | 10 | 24): number {
-  const sign = Math.floor(longitude / 30);
-  const part = Math.floor(((longitude % 30) * n) / 30);
-  const odd = sign % 2 === 0; // Mesha, index 0, is the first odd sign
-  if (n === 9) return Math.floor((longitude * 9) / 30) % 12;
-  if (n === 7) return mod(sign + (odd ? 0 : 6) + part, 12);
-  if (n === 10) return mod(sign + (odd ? 0 : 8) + part, 12);
-  return mod((odd ? 4 : 3) + part, 12); // D24 counts from Simha or Karka
-}
 
 /** A house 'supports' in a kendra or trikona, the 2nd or 11th; 6, 8 and 12 hinder; the 3rd is neither. */
 const placeGood = (house: number) => ([6, 8, 12].includes(house) ? false : house === 3 ? null : true);
@@ -126,7 +116,7 @@ export function judge(chart: Positions, area: Area, extra: Extra = {}) {
 
   if (varga) {
     const lord = RASI_LORDS[rasiOf(houses[houses.length - 1])];
-    const sign = divisionSign(planets[lord].longitude, varga);
+    const sign = vargaSign(planets[lord].longitude, varga);
     const strong = exaltation(lord, sign) === 'exalted' || RASI_LORDS[sign] === lord;
     if (strong || exaltation(lord, sign) === 'debilitated') factors.push({ kind: 'varga', planet: lord, n: varga, strong, good: strong });
   }

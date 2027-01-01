@@ -1,7 +1,7 @@
 import type { Name } from './names';
 
 // In the order shown: the most used charts first.
-export const VARGAS = [1, 9, 10, 2, 3, 4, 5, 6, 7, 8, 12] as const;
+export const VARGAS = [1, 9, 10, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 27, 30, 40, 45, 60] as const;
 export type Varga = (typeof VARGAS)[number];
 
 export const VARGA_NAMES: Record<Varga, Name> = {
@@ -16,6 +16,14 @@ export const VARGA_NAMES: Record<Varga, Name> = {
   9: { en: 'Navamsa', te: 'నవాంశ' },
   10: { en: 'Dashamsha', te: 'దశమాంశ' },
   12: { en: 'Dwadashamsha', te: 'ద్వాదశాంశ' },
+  16: { en: 'Shodashamsha', te: 'షోడశాంశ' },
+  20: { en: 'Vimshamsha', te: 'వింశాంశ' },
+  24: { en: 'Chaturvimshamsha', te: 'చతుర్వింశాంశ' },
+  27: { en: 'Saptavimshamsha', te: 'సప్తవింశాంశ' },
+  30: { en: 'Trimshamsha', te: 'త్రింశాంశ' },
+  40: { en: 'Khavedamsha', te: 'ఖవేదాంశ' },
+  45: { en: 'Akshavedamsha', te: 'అక్షవేదాంశ' },
+  60: { en: 'Shashtyamsha', te: 'షష్ట్యంశ' },
 };
 
 /**
@@ -42,5 +50,16 @@ export function vargaSign(longitude: number, n: Varga): number {
     case 9: return Math.floor((lon * 9) / 30) % 12;
     case 10: return (sign + (odd ? 0 : 8) + part) % 12;
     case 12: return (sign + part) % 12;
+    case 16: return ([0, 4, 8][modality] + part) % 12;
+    case 20: return ([0, 8, 4][modality] + part) % 12;
+    case 24: return ((odd ? 4 : 3) + part) % 12;
+    case 27: return ((sign % 4) * 3 + part) % 12; // from Mesha, Karka, Tula, Makara by element
+    case 30: { // unequal parts given to five grahas
+      const parts = odd ? [[5, 0], [10, 10], [18, 8], [25, 2], [30, 6]] : [[5, 1], [12, 5], [20, 11], [25, 9], [30, 7]];
+      return parts.find(([end]) => degree < end)![1];
+    }
+    case 40: return ((odd ? 0 : 6) + part) % 12;
+    case 45: return ([0, 4, 8][modality] + part) % 12;
+    case 60: return (sign + part) % 12;
   }
 }

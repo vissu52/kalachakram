@@ -42,3 +42,9 @@ No hora chart was found in the Tangirala panchangam; check later against a trust
 - Good: Jupiter, Venus, Mercury, Moon. Middling: Sun. Bad: Saturn, Mars. This is general convention.
 - The purpose list (which graha suits which work) is general convention too.
 - The result also removes Durmuhurtam, Varjyam, Rahu Kalam and Yamagandam.
+
+## 8. Moon near a nakshatra boundary (opened 2027-01-01, to be handled later)
+
+Drik (the chart default) and Surya Siddhanta (the panchangam default) can put the Moon on opposite sides of a
+nakshatra boundary, changing the nakshatra, dasa dates and gandamula. To decide: which the chart screens should
+use, whether to show a warning when the two disagree, and whether gandamula should count only some padas.

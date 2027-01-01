@@ -108,8 +108,8 @@ fieldset { border: 1px solid #c9a57b; border-radius: 6px; align-content: start; 
   nav button.active { color: #fff; }
 
   .who { justify-content: center; gap: 6px; margin: 6px 0 10px; font-size: 13px; text-align: center; }
-  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
-  .actions button { font-size: 12px; padding: 5px 12px; border-radius: 999px; color: #7a2a10; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; width: 100%; }
+  .actions button { font-size: 11px; padding: 5px 7px; border-radius: 999px; color: #7a2a10; }
   .actions button.active { color: #fff; }
 
   .home { gap: 8px; }
@@ -166,6 +166,7 @@ fieldset { border: 1px solid #c9a57b; border-radius: 6px; align-content: start; 
 .finding .rule { margin-top: 10px; }
 .scroll { overflow-x: auto; }
 .scroll th, .scroll td { white-space: nowrap; padding: 5px 6px; }
+tr.gone { opacity: 0.6; }
 /* Laid out off the screen at the width of a page while the PDF is drawn. */
 .jathakam.capturing { display: block; position: absolute; left: -10000px; top: 0; width: 700px; }
 .capturing > section { padding: 4px; background: #fff; }
@@ -177,3 +178,6 @@ fieldset { border: 1px solid #c9a57b; border-radius: 6px; align-content: start; 
   .jathakam { display: block; }
   .jathakam .next-page { break-before: page; }
 }
+
+/* Eight columns that must fit a phone. */
+table.tight th, table.tight td { padding-left: 3px; padding-right: 3px; }

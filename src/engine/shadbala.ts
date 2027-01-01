@@ -4,12 +4,15 @@
 // sankranti, and Yuddha bala (planetary war) is not applied.
 import { DateTime } from 'luxon';
 import { loadEphemeris, type BirthDetails, type Chart } from './chart';
+import { compound, gatiOf, SEVEN, type Gati, type Graha } from './condition';
 import type { PlanetId } from './names';
 import { RASI_LORDS } from './panchangaNames';
 import { vargaSign, type Varga } from './varga';
 
-export const SEVEN = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'] as const;
-export type Graha = (typeof SEVEN)[number];
+export { SEVEN, type Graha };
+
+// Virupas for each of the eight motions.
+const CHESHTA: Record<Gati, number> = { vakra: 60, anuvakra: 30, vikala: 15, mandatara: 15, manda: 30, sama: 7.5, chara: 45, atichara: 30 };
 
 export interface Shadbala {
   sthana: number;
@@ -33,24 +36,6 @@ const REQUIRED: Record<Graha, number> = { sun: 6.5, moon: 6, mars: 5, mercury: 7
 const MOOLATRIKONA: Record<Graha, [rasi: number, from: number, to: number]> = {
   sun: [4, 0, 20], moon: [1, 4, 30], mars: [0, 0, 12], mercury: [5, 16, 20], jupiter: [8, 0, 10], venus: [6, 0, 15], saturn: [10, 0, 20],
 };
-const FRIENDS: Record<Graha, [friends: Graha[], enemies: Graha[]]> = {
-  sun: [['moon', 'mars', 'jupiter'], ['venus', 'saturn']],
-  moon: [['sun', 'mercury'], []],
-  mars: [['sun', 'moon', 'jupiter'], ['mercury']],
-  mercury: [['sun', 'venus'], ['moon']],
-  jupiter: [['sun', 'moon', 'mars'], ['mercury', 'venus']],
-  venus: [['mercury', 'saturn'], ['sun', 'moon']],
-  saturn: [['mercury', 'venus'], ['sun', 'moon', 'mars']],
-};
-
-/** Parashara's trimsamsa: unequal parts given to five grahas. */
-function trimsamsa(longitude: number): number {
-  const sign = Math.floor(longitude / 30);
-  const degree = longitude % 30;
-  const parts: [number, number][] = sign % 2 === 0 ? [[5, 0], [10, 10], [18, 8], [25, 2], [30, 6]] : [[5, 1], [12, 5], [20, 11], [25, 9], [30, 7]];
-  return parts.find(([end]) => degree < end)![1];
-}
-
 /** Sphuta drishti: the strength of the aspect of a graha on a point `angle` degrees ahead. */
 export function aspectStrength(from: Graha, angle: number): number {
   const a = mod(angle, 360);
@@ -104,17 +89,10 @@ export async function shadbala(chart: Chart, birth: BirthDetails): Promise<Recor
   const third = Math.min(2, Math.max(0, Math.floor(day ? (3 * (time - sunrise.getTime())) / (sunset.getTime() - sunrise.getTime()) : (3 * (time - nightStart)) / nightLength)));
   const thirdLord: Graha = (day ? (['mercury', 'sun', 'saturn'] as const) : (['moon', 'venus', 'mars'] as const))[third];
 
-  // Temporal friends stand 2, 3, 4, 10, 11 or 12 rasis away.
-  const relation = (of: Graha, to: Graha) => {
-    const natural = FRIENDS[of][0].includes(to) ? 1 : FRIENDS[of][1].includes(to) ? -1 : 0;
-    const temporal = [1, 2, 3, 9, 10, 11].includes(mod(at[to].rasi - at[of].rasi, 12)) ? 1 : -1;
-    return natural + temporal; // -2 great enemy ... 2 great friend
-  };
   const BY_RELATION = [1.875, 3.75, 7.5, 15, 22.5];
   const elongation = mod(at.moon.longitude - at.sun.longitude, 360);
   const paksha = (elongation > 180 ? 360 - elongation : elongation) / 3;
   const benefic = (id: Graha) => ['moon', 'mercury', 'jupiter', 'venus'].includes(id);
-  const MEAN_SPEED: Record<Graha, number> = { sun: 0.986, moon: 13.18, mars: 0.524, mercury: 0.986, jupiter: 0.083, venus: 0.986, saturn: 0.033 };
 
   const result = {} as Record<Graha, Shadbala>;
   for (const id of SEVEN) {
@@ -122,11 +100,11 @@ export async function shadbala(chart: Chart, birth: BirthDetails): Promise<Recor
 
     const uchcha = arc(longitude, mod(EXALTATION[id] + 180, 360)) / 3;
     const saptavarga = ([1, 2, 3, 7, 9, 12, 30] as const).reduce((sum, n) => {
-      const sign = n === 30 ? trimsamsa(longitude) : vargaSign(longitude, n as Varga);
+      const sign = vargaSign(longitude, n as Varga);
       const [mtRasi, from, to] = MOOLATRIKONA[id];
       if (n === 1 && sign === mtRasi && degree >= from && degree < to) return sum + 45;
       const lord = RASI_LORDS[sign] as Graha;
-      return sum + (lord === id ? 30 : BY_RELATION[relation(id, lord) + 2]);
+      return sum + (lord === id ? 30 : BY_RELATION[compound(chart, id, lord) + 2]);
     }, 0);
     const female = id === 'moon' || id === 'venus';
     const ojayugma = [rasi, at[id].navamsa].reduce((sum, s) => sum + ((s % 2 === 1) === female ? 15 : 0), 0);
@@ -156,16 +134,7 @@ export async function shadbala(chart: Chart, birth: BirthDetails): Promise<Recor
     if (id === 'sun') cheshta = ayana;
     else if (id === 'moon') cheshta = paksha;
     else {
-      const speed = swe.calc_ut(jd, body[id], flags | swe.SEFLG_SPEED)[3];
-      const pace = speed / MEAN_SPEED[id];
-      cheshta =
-        Math.abs(pace) < 0.1 ? 15 // vikala, standing
-        : pace < 0 ? (degree < 1 ? 30 : 60) // anuvakra, vakra
-        : pace < 0.5 ? 15 // mandatara
-        : pace < 0.9 ? 30 // manda
-        : pace <= 1.1 ? 7.5 // sama
-        : pace <= 1.5 ? 45 // chara
-        : 30; // atichara
+      cheshta = CHESHTA[gatiOf(id, swe.calc_ut(jd, body[id], flags | swe.SEFLG_SPEED)[3], degree)];
     }
 
     const drik = SEVEN.filter((other) => other !== id).reduce(

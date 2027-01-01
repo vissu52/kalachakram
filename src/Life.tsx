@@ -8,6 +8,8 @@ import { positivity } from './engine/positivity';
 import { RASI_LORDS } from './engine/panchangaNames';
 import { SEVEN, shadbala, type Graha, type Shadbala } from './engine/shadbala';
 import { Strengths } from './Strengths';
+import { AgeGroups } from './AgeGroups';
+import { Windows } from './Windows';
 import { message } from './messages';
 import { Rule, type Tone } from './Finding';
 import { Fold } from './Fold';
@@ -20,6 +22,7 @@ const TEXT = {
     married: 'You are married: read this for married life and the bond with your spouse.', haveChildren: 'You have children: read this for their progress and your bond with them.',
     work: { student: 'As a student, use these fields when choosing a course.', job: 'In a job: the 10th and 6th houses matter most.', business: 'In business: the 7th, 10th and 11th houses matter too.', home: 'Home maker: read this for the standing and work you take on.', retired: 'Retired: read this for your standing and what you take up now.' },
     shadbala: (g: string, pct: number) => `${g}: Shadbala ${pct}% of what is needed`, sarva: (h: number, p: number) => `House ${h}: ${p} Ashtakavarga points`, bhinna: (g: string, p: number) => `${g}: ${p} of 8 own points`,
+    views: ['Life areas', 'Ages and turning points'],
     overview: 'Overview', reading: 'In your chart', reasons: 'Why', total: 'Total points', ordinary: 'No special strength or weakness.',
     person: (lagna: string, nature: string) => `With ${lagna} rising, the nature is ${nature}.`,
     mind: (rasi: string, star: string, mood: string) => `The Moon is in ${rasi} (${star}), so the mind is ${mood}.`,
@@ -52,6 +55,7 @@ const TEXT = {
     married: 'మీరు వివాహితులు: దీనిని దాంపత్య జీవితం, జీవిత భాగస్వామితో బంధంగా చూడండి.', haveChildren: 'మీకు సంతానం ఉంది: దీనిని వారి అభివృద్ధి, వారితో బంధంగా చూడండి.',
     work: { student: 'విద్యార్థి: కోర్సు ఎంచుకునేటప్పుడు ఈ రంగాలు చూడండి.', job: 'ఉద్యోగం: 10, 6 భావాలు ముఖ్యం.', business: 'వ్యాపారం: 7, 10, 11 భావాలు కూడా ముఖ్యం.', home: 'గృహ నిర్వహణ: మీరు చేపట్టే పనులు, గుర్తింపుగా చూడండి.', retired: 'విశ్రాంత జీవితం: గౌరవం, ఇప్పుడు చేపట్టే పనులుగా చూడండి.' },
     shadbala: (g: string, pct: number) => `${g}: షడ్బలం కావలసిన దానిలో ${pct}%`, sarva: (h: number, p: number) => `${h}వ భావంలో సర్వాష్టక బిందువులు ${p}`, bhinna: (g: string, p: number) => `${g}: స్వంత బిందువులు 8కి ${p}`,
+    views: ['జీవిత రంగాలు', 'వయస్సు దశలు, మలుపులు'],
     overview: 'సాధారణ పరిచయం', reading: 'మీ జాతకంలో', reasons: 'కారణాలు', total: 'మొత్తం బిందువులు', ordinary: 'ప్రత్యేక బలం గాని, లోపం గాని లేదు.',
     person: (lagna: string, nature: string) => `${lagna} లగ్నం కావడం వల్ల స్వభావంలో ${nature} కనిపిస్తాయి.`,
     mind: (rasi: string, star: string, mood: string) => `చంద్రుడు ${rasi} రాశిలో (${star}) ఉన్నాడు, కాబట్టి మనసు ${mood} ఉంటుంది.`,
@@ -82,7 +86,8 @@ const TEXT = {
 
 const TONE: Record<Verdict, Tone> = { strong: 'good', mixed: 'mixed', care: 'bad' };
 
-export function Life({ chart, lang, birth }: { chart: Chart; lang: Lang; birth: BirthDetails }) {
+export function Life({ chart, lang, birth, node, date }: { chart: Chart; lang: Lang; birth: BirthDetails; node: 'mean' | 'true'; date: (d: Date) => string }) {
+  const [view, setView] = useState(0);
   const t = TEXT[lang];
   const [shad, setShad] = useState<{ for: Chart; values: Record<Graha, Shadbala> }>();
   const [error, setError] = useState('');
@@ -150,6 +155,15 @@ export function Life({ chart, lang, birth }: { chart: Chart; lang: Lang; birth: 
   return (
     <>
       {birth.timeKnown === 'approx' && <p className="current">{t.approx}</p>}
+      <div className="chips two">
+        {t.views.map((label, i) => <button type="button" key={label} className={i === view ? 'active' : ''} aria-pressed={i === view} onClick={() => setView(i)}>{label}</button>)}
+      </div>
+      {view === 1 ? (
+        <AgeGroups
+          chart={chart} lang={lang} node={node} date={date} strength={strength}
+          areas={areas.map((a) => ({ area: a.area, name: t.names[a.area], verdict: a.verdict, label: t.verdict[a.verdict] }))}
+        />
+      ) : <>
       <section className="finding">
         <h3><span>{t.overview}</span></h3>
         <p>{t.person(rasiName(chart.lagna.rasi), LAGNA[lang][chart.lagna.rasi])}</p>
@@ -172,12 +186,14 @@ export function Life({ chart, lang, birth }: { chart: Chart; lang: Lang; birth: 
               {a.factors.map((f) => <li key={reason(f)} className={f.good === false ? 'lacks' : f.good ? 'has' : ''}>{reason(f)}</li>)}
             </ul>
             <p><b>{t.total}: {a.score > 0 ? `+${a.score}` : a.score}</b></p>
+            {(a.area === 'career' || a.area === 'marriage' || a.area === 'children') && <Windows chart={chart} house={a.houses[0]} lang={lang} date={date} />}
             <Rule lang={lang}>{t.rule(a.houses.join(', '), a.karakas.map(name).join(', '), a.limits[0], a.limits[1], a.varga)}</Rule>
           </section>
         </Fold>
       ))}
       <Strengths chart={chart} lang={lang} shad={shad.values} />
       <p className="hint">{t.note}</p>
+      </>}
     </>
   );
 }

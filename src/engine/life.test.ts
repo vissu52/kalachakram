@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { describe as position } from './chart';
-import { divisionSign, judge } from './life';
+import { judge } from './life';
 import { PLANET_IDS, type PlanetId } from './names';
 import { vargaSign } from './varga';
 
@@ -10,11 +10,8 @@ describe('life areas', () => {
     planets: Object.fromEntries(PLANET_IDS.map((id) => [id, position((rasis[id] ?? 2) * 30 + 15)])) as Record<PlanetId, ReturnType<typeof position>>,
   });
 
-  it('matches the divisional charts already shown', () => {
-    for (let lon = 0.5; lon < 360; lon += 1.7) {
-      for (const n of [7, 9, 10] as const) expect(divisionSign(lon, n)).toBe(vargaSign(lon, n));
-    }
-    expect([divisionSign(0.1, 24), divisionSign(30.1, 24)]).toEqual([4, 3]);
+  it('starts D24 from Simha or Karka', () => {
+    expect([vargaSign(0.1, 24), vargaSign(30.1, 24)]).toEqual([4, 3]);
   });
 
   it('judges a house from its lord, karaka and the grahas on it', () => {

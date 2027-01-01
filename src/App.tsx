@@ -13,6 +13,8 @@ import { SadeSati } from './SadeSati';
 import { Yogas } from './Yogas';
 import { Doshas } from './Doshas';
 import { Life } from './Life';
+import { Condition } from './Condition';
+import { BirthTime } from './BirthTime';
 import { PersonFields } from './PersonFields';
 import { DasaEffects } from './DasaEffects';
 import { COLOURS, Drishti } from './Drishti';
@@ -40,7 +42,7 @@ const TEXT = {
     home: 'Home', go: 'Generate chart', planet: 'Graha', rasi: 'Rasi', degree: 'Degree',
     nakshatra: 'Nakshatra', pada: 'Pada', lagna: 'Lagna', current: 'Current dasa',
     save: 'Save chart', edit: 'Edit details', editing: 'Editing the saved chart of', print: 'Print jathakam', update: 'Update saved chart', fresh: 'New chart', needName: 'Enter a name before saving.', done: 'Saved.',
-    tabs: { birth: 'Birth', details: 'Details', charts: 'Charts', yogas: 'Yogas', doshas: 'Doshas', life: 'Life', grahas: 'Grahas', bhavas: 'Bhavas', dasa: 'Dasa', sani: 'Sade Sati', saved: 'Saved' },
+    tabs: { birth: 'Birth', details: 'Details', charts: 'Charts', yogas: 'Yogas', doshas: 'Doshas', life: 'Life', condition: 'Condition', grahas: 'Grahas', bhavas: 'Bhavas', dasa: 'Dasa', sani: 'Sade Sati', saved: 'Saved' },
   },
   te: {
     title: 'కాలచక్రం', name: 'పేరు', date: 'పుట్టిన తేదీ', time: 'పుట్టిన సమయం', place: 'పుట్టిన ఊరు',
@@ -48,12 +50,12 @@ const TEXT = {
     home: 'హోమ్', go: 'జాతకం చూపించు', planet: 'గ్రహం', rasi: 'రాశి', degree: 'డిగ్రీలు',
     nakshatra: 'నక్షత్రం', pada: 'పాదం', lagna: 'లగ్నం', current: 'ప్రస్తుత దశ',
     save: 'జాతకం దాచు', edit: 'వివరాలు మార్చు', editing: 'మార్చుతున్న జాతకం:', print: 'జాతకం ప్రింట్', update: 'మార్పులు దాచు', fresh: 'కొత్త జాతకం', needName: 'దాచే ముందు పేరు ఇవ్వండి.', done: 'దాచబడింది.',
-    tabs: { birth: 'జననం', details: 'వివరాలు', charts: 'చక్రాలు', yogas: 'యోగాలు', doshas: 'దోషాలు', life: 'జీవితం', grahas: 'గ్రహాలు', bhavas: 'భావాలు', dasa: 'దశలు', sani: 'ఏలినాటి శని', saved: 'దాచినవి' },
+    tabs: { birth: 'జననం', details: 'వివరాలు', charts: 'చక్రాలు', yogas: 'యోగాలు', doshas: 'దోషాలు', life: 'జీవితం', condition: 'గ్రహ స్థితి', grahas: 'గ్రహాలు', bhavas: 'భావాలు', dasa: 'దశలు', sani: 'ఏలినాటి శని', saved: 'దాచినవి' },
   },
 };
 
 type Tab = keyof (typeof TEXT)['en']['tabs'];
-const TABS: Tab[] = ['birth', 'saved', 'details', 'charts', 'yogas', 'doshas', 'life', 'grahas', 'bhavas', 'dasa', 'sani'];
+const TABS: Tab[] = ['birth', 'saved', 'details', 'charts', 'yogas', 'doshas', 'life', 'grahas', 'condition', 'bhavas', 'dasa', 'sani'];
 const needsChart = (tab: IconName) => !['birth', 'saved'].includes(tab);
 
 export function App() {
@@ -287,6 +289,7 @@ export function App() {
           {chart && tab === 'details' && (
             <>
               <BirthDetailsCard chart={chart} lang={lang} timezone={form.timezone} />
+              <BirthTime chart={chart} birth={form} method={method} lang={lang} />
               <p>UTC{chart.utcOffset} · Lahiri {dms(chart.ayanamsa)}</p>
               <Highlights chart={chart} lang={lang} />
             </>
@@ -326,7 +329,9 @@ export function App() {
 
           {chart && tab === 'doshas' && <Doshas chart={chart} lang={lang} node={node} method={method} date={day} />}
 
-          {chart && tab === 'life' && <Life chart={chart} lang={lang} birth={form} />}
+          {chart && tab === 'life' && <Life chart={chart} lang={lang} birth={form} node={node} date={day} />}
+
+          {chart && tab === 'condition' && <Condition chart={chart} lang={lang} />}
 
           {chart && tab === 'sani' && <SadeSati chart={chart} lang={lang} date={day} />}
 
